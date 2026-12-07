@@ -37,13 +37,13 @@ export function TopBar({ programs, current, summary, busy, onUpload, onOpen, not
         </div>
         <div>
           <div className="brand-name">ZOOM TECHNOLOGIES</div>
-          <div className="brand-sub">CAMI · VMC G-code Verification</div>
+          <div className="brand-sub">CAM i · VMC G-code Verification</div>
         </div>
       </div>
 
       <nav className="app-tabs" aria-label="Module">
         <button className={view === "sim" ? "on" : ""} onClick={() => onView("sim")}>
-          CAMI Simulator
+          CAM i Simulator
         </button>
         <button className={view === "opt" ? "on" : ""} onClick={() => onView("opt")}>
           NC Optimiser

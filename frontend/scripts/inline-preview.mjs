@@ -8,10 +8,10 @@ const html = readFileSync(join(dir, "index.html"), "utf8");
 const asset = (href) => readFileSync(join(dir, href.replace(/^\//, "")), "utf8");
 const scripts = [...html.matchAll(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g)].map((m) => asset(m[1]));
 const styles = [...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g)].map((m) => asset(m[1]));
-const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "CAMI";
+const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "CAM i";
 const safe = (js) => js.replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
 const page = `<title>${title}</title>
-<meta name="description" content="Browser-only preview of the CAMI VMC G-code verifier: FANUC interpreter, cutter compensation and Z-map material removal.">
+<meta name="description" content="Browser-only preview of the CAM i VMC G-code verifier: FANUC interpreter, cutter compensation and Z-map material removal.">
 <style>
 ${styles.join("\n")}
 </style>

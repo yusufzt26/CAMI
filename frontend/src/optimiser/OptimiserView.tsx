@@ -43,7 +43,7 @@ export function OptimiserView({ result, timeline, busy, error, loadColors, onLoa
         ) : (
           <>
             <h2>NC Optimiser</h2>
-            <p>Open a program in the CAMI Simulator tab first. The optimiser analyses the cutting load of the program that is loaded there.</p>
+            <p>Open a program in the CAM i Simulator tab first. The optimiser analyses the cutting load of the program that is loaded there.</p>
             {error && <p className="err-text">{error}</p>}
           </>
         )}
@@ -129,7 +129,7 @@ export function OptimiserView({ result, timeline, busy, error, loadColors, onLoa
               </span>
             ))}
           </div>
-          <label className="follow-inline" title="Colour the 3D toolpath in the CAMI Simulator tab by engagement">
+          <label className="follow-inline" title="Colour the 3D toolpath in the CAM i Simulator tab by engagement">
             <input type="checkbox" checked={loadColors} onChange={(e) => onLoadColors(e.target.checked, analysis)} /> Colour toolpath by load
           </label>
         </div>

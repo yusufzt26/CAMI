@@ -10,3 +10,6 @@ frontend/dist/
 .DS_Store
 *.tsbuildinfo
 frontend/dist-preview/
+desktop/app/
+desktop/release/
+frontend/dist-preview/

@@ -127,6 +127,22 @@ The server build remains the reference: keep `src/engine/` in step with `backend
 Try `samples/mould_plate_demo.nc` (face, pocket with G41, helical bore, peck drilling, rigid tapping) and
 `samples/unsafe_examples.nc` (stops at G68).
 
+## Windows desktop app (CAM i)
+
+`desktop/` packages the offline build as a Windows program named **CAM i** (Electron + NSIS installer).
+Everything runs on the PC: no server, Python or internet connection is needed, and uploaded programs stay on that PC.
+
+- **Download:** every push that touches `frontend/`, `desktop/` or `samples/` runs the
+  *CAM i Windows installer* GitHub Actions workflow on `windows-latest`. It attaches `CAM i Setup <version>.exe`
+  to a GitHub release (a pre-release for branches other than `main`) and to the run's artifacts.
+- **Install:** run the Setup .exe. The installer is not code-signed yet, so Windows SmartScreen may say
+  "Windows protected your PC": click **More info**, then **Run anyway**. Pick a folder, click **Install**, and
+  open **CAM i** from the desktop or Start menu. Uninstall from Windows Settings, Apps.
+- **Build on a Windows PC:**
+  `cd frontend && npm ci && npm run build:preview` (in Git Bash), then `cd ../desktop && npm ci && npm run dist:win`.
+  The installer is written to `desktop/release/`. `npm start` in `desktop/` runs the app without installing.
+- The version shown in the installer comes from `desktop/package.json`.
+
 ## Office server deployment
 
 ```bash
