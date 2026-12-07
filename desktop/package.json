@@ -1,0 +1,39 @@
+{
+  "name": "cam-i",
+  "productName": "CAM i",
+  "version": "0.1.0",
+  "description": "CAM i - VMC G-code verification and NC optimiser (Zoom Technologies, Pune)",
+  "author": "Zoom Technologies",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "copy-app": "node scripts/copy-app.mjs",
+    "start": "npm run copy-app && electron .",
+    "dist:win": "npm run copy-app && electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "in.zoomtechnologies.cami",
+    "productName": "CAM i",
+    "copyright": "Zoom Technologies, Pune",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.cjs", "app/**/*", "package.json"],
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.png",
+      "artifactName": "CAM i Setup ${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CAM i",
+      "uninstallDisplayName": "CAM i"
+    }
+  }
+}

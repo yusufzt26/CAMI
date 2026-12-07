@@ -42,7 +42,7 @@ export default function App() {
   const [setVersion, setSetVersion] = useState(0);
   const runnerRef = useRef<SetRunner | null>(null);
 
-  // Module tabs: CAMI Simulator | NC Optimiser.
+  // Module tabs: CAM i Simulator | NC Optimiser.
   const [view, setView] = useState<"sim" | "opt">("sim");
   const [loadColors, setLoadColors] = useState(false);
   const [computedLoad, setComputedLoad] = useState<{ of: InterpretResponse; res: InterpretResponse } | null>(null);

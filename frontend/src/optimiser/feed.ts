@@ -334,7 +334,7 @@ export function planFeeds(
 
   // Header comment after the program number / '%' line.
   const ctrl = s.controller === "m80" ? "MITSUBISHI M80" : "FANUC";
-  const header = `(CAMI NC OPTIMISER - FEEDS ONLY - ${changes.length} LINES CHANGED - ${ctrl})`;
+  const header = `(CAM I NC OPTIMISER - FEEDS ONLY - ${changes.length} LINES CHANGED - ${ctrl})`;
   let at = 0;
   while (at < out.length && (/^\s*%/.test(out[at]) || /^\s*$/.test(out[at]))) at++;
   if (at < out.length && /^\s*O\s*\d+/i.test(out[at])) at++;

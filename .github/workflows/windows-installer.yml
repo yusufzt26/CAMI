@@ -1,0 +1,74 @@
+name: CAM i Windows installer
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["frontend/**", "desktop/**", "samples/**", ".github/workflows/windows-installer.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+
+      - name: Build offline frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc -b
+          VITE_LOCAL=1 npx vite build --outDir dist-preview
+          node scripts/inline-preview.mjs dist-preview dist-preview/cami-preview.html
+
+      - name: Build installer
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm ci --no-audit --no-fund
+          npm run dist:win
+
+      - name: Read version
+        id: ver
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CAM i Setup ${{ steps.ver.outputs.version }}
+          path: desktop/release/*.exe
+          if-no-files-found: error
+
+      - name: Publish download (GitHub release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cam-i-v${{ steps.ver.outputs.version }}-build${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: CAM i ${{ steps.ver.outputs.version }} (build ${{ github.run_number }})
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          files: desktop/release/*.exe
+          body: |
+            Windows installer for **CAM i** (VMC G-code verification and NC optimiser).
+
+            1. Download `CAM.i.Setup.${{ steps.ver.outputs.version }}.exe` below.
+            2. Double-click it. If Windows SmartScreen says "Windows protected your PC", click **More info**, then **Run anyway** (the installer is not code-signed yet).
+            3. Choose the install folder and click **Install**. A **CAM i** shortcut is added to the desktop and Start menu.
+
+            Built from ${{ github.sha }} on `${{ github.ref_name }}`.
