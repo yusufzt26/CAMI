@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LOCAL_MODE, clearPrograms, getProgramText, interpretProgram, listPrograms, uploadProgram, type JobSetup } from "./api";
-import { type ProgramSetInfo, SetRunner } from "./setRunner";
+import { type ProgramSetInfo, SetRunner, loadSetInfo, saveSetInfo } from "./setRunner";
 import { browserSettings, runInBrowser } from "./engineRun";
 import { OptimiserView } from "./optimiser/OptimiserView";
 import { LEVELS } from "./optimiser/analysis";
@@ -49,6 +49,16 @@ export default function App() {
   const [optBusy, setOptBusy] = useState<string | null>(null);
   const carryRef = useRef(true);
   carryRef.current = carry;
+
+  /** Publishes a change to the set (order, members) to the UI and remembers it. */
+  const syncSet = useCallback((runner: SetRunner | null) => {
+    runnerRef.current = runner;
+    const info = runner && runner.info.ids.length ? runner.info : null;
+    if (!info) runnerRef.current = null;
+    setProgramSet(info);
+    saveSetInfo(info);
+    setSetVersion((v) => v + 1);
+  }, []);
 
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(10);
@@ -149,14 +159,24 @@ export default function App() {
         const { metas, stock: found } = await uploadProgram(file);
         let j = job;
         const notes: string[] = [];
-        if (metas.length > 1) {
-          const info: ProgramSetInfo = { name: file.name, ids: metas.map((m) => m.id), filenames: metas.map((m) => m.filename) };
-          runnerRef.current = new SetRunner(info);
-          setProgramSet(info);
-          setSetVersion((v) => v + 1);
+        // Every uploaded program joins the job's program set, in upload order, so the next
+        // program starts from the stock the earlier ones left instead of a fresh block.
+        const existing = runnerRef.current;
+        if (existing) {
+          const before = existing.info.ids.length;
+          existing.append(metas);
+          syncSet(existing);
           notes.push(
-            `${metas.length} programs found in ${file.name}. They form a program set: each one starts from the stock the earlier ones left (Program set tab). Showing ${metas[0].filename}.`,
+            metas.length > 1
+              ? `${metas.length} programs from ${file.name} added to the program set as #${before + 1}–#${before + metas.length}. They start from the stock the earlier programs left. Showing ${metas[0].filename}.`
+              : `${metas[0].filename} added to the program set as #${before + 1}: it starts from the stock the earlier programs left. Change the order or untick "Carry stock" in the Program set tab; Clear starts a new part.`,
           );
+        } else {
+          syncSet(new SetRunner({ name: metas.length > 1 ? file.name : "Job", ids: metas.map((m) => m.id), filenames: metas.map((m) => m.filename) }));
+          if (metas.length > 1)
+            notes.push(
+              `${metas.length} programs found in ${file.name}. They form a program set: each one starts from the stock the earlier ones left (Program set tab). Showing ${metas[0].filename}.`,
+            );
         }
         if (found) {
           const next: StockSetup = { ...stock, size: found.size, origin: found.origin, topZ: found.topZ, allowance: 0 };
@@ -172,7 +192,7 @@ export default function App() {
         setBusy(null);
       }
     },
-    [runInterpretation, job, stock],
+    [runInterpretation, job, stock, syncSet],
   );
 
   const openById = (id: number) => {
@@ -210,8 +230,7 @@ export default function App() {
       setError(e instanceof Error ? e.message : String(e));
       return;
     }
-    runnerRef.current = null;
-    setProgramSet(null);
+    syncSet(null);
     setCurrent(null);
     setResult(null);
     setNotice(null);
@@ -240,6 +259,8 @@ export default function App() {
     listPrograms()
       .then((list) => {
         setPrograms(list);
+        const saved = loadSetInfo(list);
+        if (saved) syncSet(new SetRunner(saved));
         if (LOCAL_MODE && list.length) {
           const first = list.find((p) => p.filename === "mould_plate_demo.nc") ?? list[0];
           setCurrent(first);
@@ -431,6 +452,20 @@ export default function App() {
                   if (current) runInterpretation(current, job);
                 },
                 onRunAll: runWholeSet,
+                onMove: (i: number, dir: -1 | 1) => {
+                  const runner = runnerRef.current;
+                  if (!runner || busy) return;
+                  runner.move(i, dir);
+                  syncSet(runner);
+                  if (current && carry && runner.indexOf(current.id) >= 0) runInterpretation(current, job);
+                },
+                onRemove: (i: number) => {
+                  const runner = runnerRef.current;
+                  if (!runner || busy) return;
+                  runner.remove(i);
+                  syncSet(runner);
+                  if (current && carry && runner.indexOf(current.id) >= 0) runInterpretation(current, job);
+                },
                 onOpen: openById,
                 currentId: current?.id ?? null,
                 busy: !!busy,
