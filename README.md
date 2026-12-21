@@ -116,6 +116,12 @@ uses the browser engine (`src/setRunner.ts`); the Python engine takes the same s
 (`verify(..., start=previous["_zmap"])`). **Clear** removes all uploaded programs and resets the job setup
 (`DELETE /api/programs`).
 
+Programs uploaded one at a time join the same set, in upload order, so the second program starts from
+the profile the first one cut. Opening any program from the list first simulates the programs before it
+in the set. The Program set tab can move a program up or down or take it out of the set (it then starts
+from a fresh block); untick "Carry stock" to see every program on a raw block. The set is remembered
+across a reload; **Clear** starts a new part.
+
 ### Browser-only preview
 
 `cd frontend && npm run build:preview` builds a version that needs no server: the TypeScript engine in

@@ -13,6 +13,8 @@ export interface ProgramSetView {
   carry: boolean;
   onCarry: (on: boolean) => void;
   onRunAll: () => void;
+  onMove: (index: number, dir: -1 | 1) => void;
+  onRemove: (index: number) => void;
   onOpen: (id: number) => void;
   currentId: number | null;
   busy: boolean;
@@ -267,7 +269,7 @@ function SetTable({ set }: { set: ProgramSetView }) {
     <div className="set-wrap">
       <div className="set-bar">
         <div className="set-title">
-          <b>{set.info.name}</b> · {total} programs in name order · {done} simulated{done ? ` · ${flagged} with errors` : ""}
+          <b>{set.info.name}</b> · {total} program{total === 1 ? "" : "s"} in run order · {done} simulated{done ? ` · ${flagged} with errors` : ""}
         </div>
         <label className="follow-inline" title="Each program starts from the stock the earlier programs of the set left">
           <input type="checkbox" checked={set.carry} disabled={set.busy} onChange={(e) => set.onCarry(e.target.checked)} /> Carry stock between programs
@@ -289,6 +291,7 @@ function SetTable({ set }: { set: ProgramSetView }) {
               <th className="rt">Rapids in stock</th>
               <th className="rt">Removed cm³</th>
               <th className="rt">Time</th>
+              <th />
             </tr>
           </thead>
           <tbody>
@@ -305,6 +308,17 @@ function SetTable({ set }: { set: ProgramSetView }) {
                   <td className={`rt ${r?.rapidInStock ? "err" : ""}`}>{r ? r.rapidInStock : ""}</td>
                   <td className="rt">{r ? (r.removed / 1000).toFixed(1) : ""}</td>
                   <td className="rt mono">{r ? fmtTime(r.time) : ""}</td>
+                  <td className="set-actions" onClick={(e) => e.stopPropagation()}>
+                    <button className="btn icon" disabled={set.busy || i === 0} title="Run earlier" onClick={() => set.onMove(i, -1)}>
+                      ↑
+                    </button>
+                    <button className="btn icon" disabled={set.busy || i === total - 1} title="Run later" onClick={() => set.onMove(i, 1)}>
+                      ↓
+                    </button>
+                    <button className="btn icon" disabled={set.busy} title="Take out of the set (the program stays uploaded and starts from a fresh block)" onClick={() => set.onRemove(i)}>
+                      ×
+                    </button>
+                  </td>
                 </tr>
               );
             })}

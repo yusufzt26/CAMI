@@ -2045,3 +2045,16 @@ td.down {
 .feed-kpis {
   grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
 }
+
+.set-table td.set-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.set-table td.set-actions .btn {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  margin-left: 2px;
+  line-height: 1;
+}
